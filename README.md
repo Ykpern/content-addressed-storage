@@ -8,20 +8,29 @@ When the content is the identity of an object, identical files can reuse storage
 
 The object store computes SHA-256 IDs and verifies retrieved content. The report compares logical and physical sizes. The independent object index tracks name-to-digest references, removes a demonstration reference and collects blobs only when no names refer to them.
 
+### Reference-aware object collection
+
+The independent object index hashes bytes, uses logical-name references and collects only unreferenced digests after removing one demonstration reference.
+
 ```mermaid
 flowchart TD
-    A["Named text contents"]
-    B["Store and verify hashed objects"]
-    C["Count references and collect orphans"]
-    D["Deduplication and cleanup report"]
-    A --> B
-    A --> C
-    B --> D
-    C --> D
-    D --> E["CLI or local HTTP response"]
+    START["Initialize object and reference maps"] --> A
+    A["Named file contents"] --> B["Hash file contents"]
+    B --> C{"Digest already stored?"}
+    C -->|Yes| D["Reuse existing object"]
+    C -->|No| E["Store new object bytes"]
+    D --> F["Map logical name to digest"]
+    E --> F
+    F --> G{"More input files?"}
+    G -->|Yes| A
+    G -->|No| H["Remove one demonstration name reference"]
+    H --> I["Count remaining references per digest"]
+    I --> J{"Object reference count is zero?"}
+    J -->|Yes| K["Collect object and add freed bytes"]
+    J -->|No| L["Retain referenced object"]
+    K --> M["Unique objects, references and freed bytes"]
+    L --> M
 ```
-
-The two branches use the same input. `garbage_collector.py` contributes its own findings to the report assembled by `storage_report.py`, so the results can be inspected side by side.
 
 ## Getting started
 
