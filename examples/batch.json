@@ -1,0 +1,22 @@
+[
+  {
+    "id": "baseline",
+    "scenario": {
+      "files": {
+        "a": "sample",
+        "b": "sample",
+        "c": "other"
+      }
+    }
+  },
+  {
+    "id": "repeat",
+    "scenario": {
+      "files": {
+        "a": "sample",
+        "b": "sample",
+        "c": "other"
+      }
+    }
+  }
+]
